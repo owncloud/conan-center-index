@@ -1,4 +1,5 @@
 from conan import ConanFile
+from conan.errors import ConanInvalidConfiguration
 from conan.tools.apple import is_apple_os
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
@@ -12,7 +13,8 @@ class LibCrashReporterQtConan(ConanFile):
     name = "libcrashreporter-qt"
     description = "Qt crash handler and crash reporter dialog built on Google Breakpad."
     topics = ("qt", "crash-reporter", "breakpad")
-    license = "LGPL-2.1-only"
+    # libcrashreporter-qt itself, and Breakpad, which macOS and Windows build into the package.
+    license = ("LGPL-2.1-or-later", "BSD-3-Clause")
     homepage = "https://github.com/owncloud/libcrashreporter-qt"
     url = "https://github.com/conan-io/conan-center-index"
 
@@ -34,6 +36,15 @@ class LibCrashReporterQtConan(ConanFile):
     def validate(self):
         # Qt 6 needs C++17; upstream's CMAKE_CXX_STANDARD 14 is removed in source().
         check_min_cppstd(self, 17)
+        # Upstream's CMakeLists.txt knows these three: Linux with the breakpad package, macOS and
+        # Windows with the bundled sources (MSVC only: with MinGW it links pthread and mingwex).
+        if self.settings.os not in ("Linux", "Macos", "Windows"):
+            raise ConanInvalidConfiguration(f"{self.ref} supports Linux, macOS and Windows only")
+        if self.settings.os == "Windows" and self.settings.compiler != "msvc":
+            raise ConanInvalidConfiguration(f"{self.ref} supports MSVC only on Windows")
+        qt_options = self.dependencies["qt"].options
+        if not (qt_options.gui and qt_options.widgets):
+            raise ConanInvalidConfiguration(f'{self.ref} requires -o="qt/*:gui=True" and -o="qt/*:widgets=True"')
 
     def requirements(self):
         self.requires("qt/[>=6.7 <7]", transitive_headers=True, transitive_libs=True)
@@ -77,8 +88,10 @@ class LibCrashReporterQtConan(ConanFile):
 
     def package(self):
         copy(self, "LICENSE.LGPL2.1", self.source_folder, os.path.join(self.package_folder, "licenses"))
-        copy(self, "LICENSE", os.path.join(self.source_folder, "3rdparty", "breakpad", "google-breakpad"),
-             os.path.join(self.package_folder, "licenses", "breakpad"))
+        if self.settings.os != "Linux":
+            # Bundled only where the package builds Breakpad itself.
+            copy(self, "LICENSE", os.path.join(self.source_folder, "3rdparty", "breakpad", "google-breakpad"),
+                 os.path.join(self.package_folder, "licenses", "breakpad"))
         cmake = CMake(self)
         cmake.install()
         rmdir(self, os.path.join(self.package_folder, "lib", "cmake"))
@@ -108,4 +121,5 @@ class LibCrashReporterQtConan(ConanFile):
         gui.set_property("cmake_target_name", "CrashReporterQt::Gui")
         gui.libs = ["crashreporter-gui"]
         gui.includedirs = [os.path.join("include", "CrashReporterQt")]
-        gui.requires = ["qt::qtCore", "qt::qtWidgets", "qt::qtNetwork"] + breakpad
+        # Upstream links it PRIVATE to breakpad too, but the dialog uses none of its symbols.
+        gui.requires = ["qt::qtCore", "qt::qtWidgets", "qt::qtNetwork"]

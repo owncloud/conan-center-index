@@ -183,7 +183,7 @@ Changes to an upstream recipe belong
 and the `docs/` directory here for how recipes are written and reviewed. Fixes merged
 upstream arrive here on the next resync.
 
-Changes to the four ownCloud-only recipes or to the plumbing are made
+Changes to the five ownCloud-only recipes or to the plumbing are made
 here by pull request against `master`. Commits must be signed and DCO signed-off
 (`git commit -S -s`); the sync workflow's own commit is signed by GitHub, see above. Commit
 subjects and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/).
