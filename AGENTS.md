@@ -55,10 +55,11 @@ obtainable prebuilt.
 
 ### ownCloud-only recipes
 
-These four have no upstream counterpart. With the patches below, they are the entire intended
+These five have no upstream counterpart. With the patches below, they are the entire intended
 local delta:
 
 - `recipes/kdsingleapplication/` - 1.2.0, 1.1.0
+- `recipes/libcrashreporter-qt/` - cci.20240410
 - `recipes/libregraphapi/` - 1.0.4
 - `recipes/qtkeychain/` - 0.15.0
 - `recipes/sparkle/` - 2.9.6, 2.7.0 (macOS only)
