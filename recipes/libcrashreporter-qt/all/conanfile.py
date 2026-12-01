@@ -13,8 +13,10 @@ class LibCrashReporterQtConan(ConanFile):
     name = "libcrashreporter-qt"
     description = "Qt crash handler and crash reporter dialog built on Google Breakpad."
     topics = ("qt", "crash-reporter", "breakpad")
-    # libcrashreporter-qt itself, and Breakpad, which macOS and Windows build into the package.
-    license = ("LGPL-2.1-or-later", "BSD-3-Clause")
+    # libcrashreporter-qt itself (LGPL), and the Breakpad sources that macOS and Windows build into the
+    # package: BSD-3-Clause, plus APSL-2.0 (breakpad_nlist_64.cc) and the Unicode license (convert_UTF.cc)
+    # on macOS. On Linux Breakpad comes from the breakpad package, which declares its own.
+    license = ("LGPL-2.1-or-later", "BSD-3-Clause", "APSL-2.0", "Unicode-DFS-2015")
     homepage = "https://github.com/owncloud/libcrashreporter-qt"
     url = "https://github.com/conan-io/conan-center-index"
 
@@ -37,11 +39,13 @@ class LibCrashReporterQtConan(ConanFile):
         # Qt 6 needs C++17; upstream's CMAKE_CXX_STANDARD 14 is removed in source().
         check_min_cppstd(self, 17)
         # Upstream's CMakeLists.txt knows these three: Linux with the breakpad package, macOS and
-        # Windows with the bundled sources (MSVC only: with MinGW it links pthread and mingwex).
+        # Windows with the bundled sources, for an MSVC-style toolchain (msvc or clang-cl): with MinGW
+        # upstream links pthread and mingwex, which package_info() does not declare.
         if self.settings.os not in ("Linux", "Macos", "Windows"):
             raise ConanInvalidConfiguration(f"{self.ref} supports Linux, macOS and Windows only")
-        if self.settings.os == "Windows" and self.settings.compiler != "msvc":
-            raise ConanInvalidConfiguration(f"{self.ref} supports MSVC only on Windows")
+        if self.settings.os == "Windows" and not (self.settings.compiler == "msvc"
+                                                 or self.settings.get_safe("compiler.runtime")):
+            raise ConanInvalidConfiguration(f"{self.ref} supports MSVC and clang-cl only on Windows, not MinGW")
         qt_options = self.dependencies["qt"].options
         if not (qt_options.gui and qt_options.widgets):
             raise ConanInvalidConfiguration(f'{self.ref} requires -o="qt/*:gui=True" and -o="qt/*:widgets=True"')

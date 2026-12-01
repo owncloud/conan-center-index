@@ -17,7 +17,7 @@ and almost every recipe in it is upstream content.
 - A problem with an upstream recipe belongs
   [upstream](https://github.com/conan-io/conan-center-index/issues). Fixes merged there are
   picked up here on the next resync.
-- A problem with one of the ownCloud-only recipes (`kdsingleapplication`, `libregraphapi`,
-  `qtkeychain`, `sparkle`), or with a published package in the
+- A problem with one of the ownCloud-only recipes (`kdsingleapplication`, `libcrashreporter-qt`,
+  `libregraphapi`, `qtkeychain`, `sparkle`), or with a published package in the
   ownCloud Artifactory belongs to the desktop maintainers - raise it in the desktop channels
   above.
