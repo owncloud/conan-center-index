@@ -8,7 +8,8 @@ from conan.tools.gnu import PkgConfigDeps
 import os
 
 
-required_conan_version = ">=2.0.9"
+# 2.1: CMakeDeps honours cmake_config_version_compat set by the consumer (generate()).
+required_conan_version = ">=2.1"
 class LibCrashReporterQtConan(ConanFile):
     name = "libcrashreporter-qt"
     description = "Qt crash handler and crash reporter dialog built on Google Breakpad."
@@ -80,7 +81,11 @@ class LibCrashReporterQtConan(ConanFile):
         tc.cache_variables["KDE_INSTALL_LIBDIR"] = "lib"
         tc.generate()
 
-        CMakeDeps(self).generate()
+        deps = CMakeDeps(self)
+        # Upstream asks for find_package(QT 5.15 NAMES Qt6 Qt5 ...). Qt's own Qt6ConfigVersion.cmake
+        # accepts any older request; the one CMakeDeps writes accepts the same major version only.
+        deps.set_property("qt", "cmake_config_version_compat", "AnyNewerVersion")
+        deps.generate()
         if self.settings.os == "Linux":
             # breakpad.pc and breakpad-client.pc from the breakpad package's components.
             PkgConfigDeps(self).generate()
