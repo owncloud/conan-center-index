@@ -1,5 +1,6 @@
 # Recipes that exist only here, never upstream; see "Resyncing with upstream" in README.md.
 kdsingleapplication
+libcrashreporter-qt
 libregraphapi
 qtkeychain
 sparkle

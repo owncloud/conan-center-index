@@ -12,12 +12,13 @@ This is a **detached copy, not a GitHub fork.** It has no upstream parent, so Gi
 adding it as an ordinary git remote.
 
 Almost everything under `recipes/` is upstream content that is carried rather than
-maintained here. The intended local delta is four recipes with no upstream counterpart,
+maintained here. The intended local delta is five recipes with no upstream counterpart,
 plus the patches in `.sync/patches/` that are carried until upstream takes them:
 
 | Recipe | Versions |
 | --- | --- |
 | `kdsingleapplication` | 1.2.0, 1.1.0 |
+| `libcrashreporter-qt` | cci.20240410 |
 | `libregraphapi` | 1.0.4 |
 | `qtkeychain` | 0.15.0 |
 | `sparkle` | 2.9.6, 2.7.0 (macOS only) |

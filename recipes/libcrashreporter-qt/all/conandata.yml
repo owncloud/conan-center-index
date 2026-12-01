@@ -1,0 +1,10 @@
+sources:
+  "cci.20240410":
+    libcrashreporter-qt:
+      url: "https://github.com/owncloud/libcrashreporter-qt/archive/96da2900d590218b745ea79cd7aa794856e1d7ba.tar.gz"
+      sha256: "b0ed4eaf4b8c37e221bff10f2e7e07c3dddbea6c3cb696cc6b1259538fca07d7"
+    # The 3rdparty/breakpad/google-breakpad submodule of that commit, which macOS and Windows
+    # build from; Linux uses the breakpad package.
+    breakpad:
+      url: "https://github.com/google/breakpad/archive/335e61656fa6034fabc3431a91e5800ba6fc3dc9.tar.gz"
+      sha256: "c24eb3ce4218e42823063a8b2e5d62f2825e63866862f8080edcc647642c3270"
