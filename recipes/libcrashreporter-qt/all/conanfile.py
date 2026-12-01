@@ -69,7 +69,12 @@ class LibCrashReporterQtConan(ConanFile):
         get(self, **self.conan_data["sources"][self.version]["libcrashreporter-qt"], strip_root=True)
         get(self, **self.conan_data["sources"][self.version]["breakpad"], strip_root=True,
             destination=os.path.join(self.source_folder, "3rdparty", "breakpad", "google-breakpad"))
-        replace_in_file(self, os.path.join(self.source_folder, "CMakeLists.txt"), "set(CMAKE_CXX_STANDARD 14)", "")
+        cmakelists = os.path.join(self.source_folder, "CMakeLists.txt")
+        replace_in_file(self, cmakelists, "set(CMAKE_CXX_STANDARD 14)", "")
+        # "QT 5.15 NAMES Qt6 Qt5" asks the Qt6 config for version 5.15. The Qt6ConfigVersion.cmake that
+        # CMakeDeps writes accepts the same major version only, so it refuses: ask for Qt 6.
+        replace_in_file(self, cmakelists, "find_package(QT 5.15 NAMES Qt6 Qt5 COMPONENTS Core REQUIRED)",
+                        "find_package(QT 6 NAMES Qt6 COMPONENTS Core REQUIRED)")
 
     def generate(self):
         tc = CMakeToolchain(self)
