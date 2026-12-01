@@ -8,7 +8,8 @@ from conan.tools.gnu import PkgConfigDeps
 import os
 
 
-required_conan_version = ">=2.0.9"
+# 2.1: CMakeDeps honours cmake_config_version_compat set by the consumer (generate()).
+required_conan_version = ">=2.1"
 class LibCrashReporterQtConan(ConanFile):
     name = "libcrashreporter-qt"
     description = "Qt crash handler and crash reporter dialog built on Google Breakpad."
