@@ -3,7 +3,7 @@ from conan.errors import ConanInvalidConfiguration
 from conan.tools.apple import is_apple_os
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
-from conan.tools.files import copy, get, replace_in_file, rmdir
+from conan.tools.files import copy, get, load, replace_in_file, rmdir, save
 from conan.tools.gnu import PkgConfigDeps
 import os
 
@@ -102,6 +102,12 @@ class LibCrashReporterQtConan(ConanFile):
             # Bundled only where the package builds Breakpad itself.
             copy(self, "LICENSE", os.path.join(self.source_folder, "3rdparty", "breakpad", "google-breakpad"),
                  os.path.join(self.package_folder, "licenses", "breakpad"))
+        if self.settings.os == "Macos":
+            # The BSD-3-Clause stub that replaces Breakpad's breakpad_nlist_64.cc: its notice is the
+            # header comment of the file.
+            stub = load(self, os.path.join(self.source_folder, "3rdparty", "breakpad", "breakpad_nlist_stub.cc"))
+            save(self, os.path.join(self.package_folder, "licenses", "breakpad_nlist_stub"),
+                 stub[:stub.index("*/") + 2] + "\n")
         cmake = CMake(self)
         cmake.install()
         rmdir(self, os.path.join(self.package_folder, "lib", "cmake"))
