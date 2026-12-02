@@ -18,7 +18,7 @@ plus the patches in `.sync/patches/` that are carried until upstream takes them:
 | Recipe | Versions |
 | --- | --- |
 | `kdsingleapplication` | 1.2.0, 1.1.0 |
-| `libcrashreporter-qt` | cci.20240410 |
+| `libcrashreporter-qt` | cci.20261202 |
 | `libregraphapi` | 1.0.4 |
 | `qtkeychain` | 0.15.0 |
 | `sparkle` | 2.9.6, 2.7.0 (macOS only) |

@@ -15,9 +15,10 @@ class LibCrashReporterQtConan(ConanFile):
     description = "Qt crash handler and crash reporter dialog built on Google Breakpad."
     topics = ("qt", "crash-reporter", "breakpad")
     # libcrashreporter-qt itself (LGPL), and the Breakpad sources that macOS and Windows build into the
-    # package: BSD-3-Clause, plus APSL-2.0 (breakpad_nlist_64.cc) and the Unicode license (convert_UTF.cc)
-    # on macOS. On Linux Breakpad comes from the breakpad package, which declares its own.
-    license = ("LGPL-2.1-or-later", "BSD-3-Clause", "APSL-2.0", "Unicode-DFS-2015")
+    # package: BSD-3-Clause, plus the Unicode license (convert_UTF.cc) on macOS. Since 34338500 upstream
+    # builds a BSD stub instead of Breakpad's APSL-2.0 breakpad_nlist_64.cc. On Linux Breakpad comes from
+    # the breakpad package, which declares its own.
+    license = ("LGPL-2.1-or-later", "BSD-3-Clause", "Unicode-DFS-2015")
     homepage = "https://github.com/owncloud/libcrashreporter-qt"
     url = "https://github.com/conan-io/conan-center-index"
 
