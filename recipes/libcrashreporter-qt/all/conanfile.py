@@ -80,6 +80,15 @@ class LibCrashReporterQtConan(ConanFile):
         tc.cache_variables["ENABLE_CRASH_REPORTER"] = True
         # KDEInstallDirs picks lib64 on some Linux distributions; package_info() expects lib.
         tc.cache_variables["KDE_INSTALL_LIBDIR"] = "lib"
+        # Upstream calls project() before cmake_minimum_required(), so CMP0091 is still unset when
+        # project() reads conan_toolchain.cmake, whose MSVC runtime block requires it to be NEW. A file
+        # in CMAKE_PROJECT_<name>_INCLUDE_BEFORE runs before project() enables the languages and reads
+        # the toolchain, in project()'s own policy scope (unlike include()); upstream's
+        # cmake_minimum_required(VERSION 3.16) sets the same policy later. The project-specific variable
+        # leaves CMAKE_PROJECT_INCLUDE_BEFORE to the consumer.
+        policy_file = os.path.join(self.generators_folder, "libcrashreporter-qt-policies.cmake")
+        save(self, policy_file, "cmake_policy(SET CMP0091 NEW)\n")
+        tc.cache_variables["CMAKE_PROJECT_libcrashreporter-qt_INCLUDE_BEFORE"] = policy_file.replace("\\", "/")
         tc.generate()
 
         deps = CMakeDeps(self)
