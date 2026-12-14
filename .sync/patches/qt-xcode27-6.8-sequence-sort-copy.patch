@@ -1,16 +1,13 @@
 diff --git a/recipes/qt/6.x.x/conandata.yml b/recipes/qt/6.x.x/conandata.yml
-index 06dd2fb04..4a17ce972 100644
+index 405c7ea6b..3308970b8 100644
 --- a/recipes/qt/6.x.x/conandata.yml
 +++ b/recipes/qt/6.x.x/conandata.yml
-@@ -85,6 +85,8 @@ patches:
+@@ -60,3 +60,5 @@ patches:
        "base_path": "qtwebengine"
      - "patch_file": "patches/6.8.x-fix-macos-26.4.diff"
        "base_path": "qtbase"
 +    - "patch_file": "patches/6.8.x-sequence-sort-copy.diff"
 +      "base_path": "qtdeclarative"
-   "6.10.3":
-     - "patch_file": "patches/6.10.3-fix-macos-26.4.diff"
-       "base_path": "qtbase"
 diff --git a/recipes/qt/6.x.x/patches/6.8.x-sequence-sort-copy.diff b/recipes/qt/6.x.x/patches/6.8.x-sequence-sort-copy.diff
 new file mode 100644
 index 000000000..8ad08505f
