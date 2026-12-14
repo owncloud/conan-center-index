@@ -73,9 +73,6 @@ except for the files the patches below touch.
 upstream tree and deletes it once upstream has absorbed it. Each fix should be upstreamed;
 a patch that only keeps a version upstream pruned stays local:
 
-- `dbus-meson-version-range.patch` - `recipes/dbus/all/conanfile.py` pins `meson/1.4.0`,
-  which upstream pruned; changed to `meson/[>=1.4.0 <2]`. Upstream the fix to
-  `conan-io/conan-center-index`.
 - `qt-qmlintegration-module.patch` - `recipes/qt/6.x.x/conanfile.py`: a header-only
   `qtQmlIntegration` component, required by `qtQml`, so `<QtQmlIntegration>` and
   `<qqmlintegration.h>` resolve.
@@ -93,13 +90,6 @@ a patch that only keeps a version upstream pruned stays local:
   arrived (sync #86). The desktop client pins it; drop the patch once the client moves to a newer
   Qt. It also needs `qtmodules6.10.3.conf`, which upstream still has; if a sync deletes it,
   add it to this patch.
-- `qt-version-6.12.1.patch` - `recipes/qt/`: Qt 6.12.1 in place of 6.12.0 (`config.yml`,
-  `conandata.yml`, `qtmodules6.12.1.conf`), so the desktop client can move to the maintained
-  Qt before ConanCenter has it. All of
-  [conan-io/conan-center-index#31547](https://github.com/conan-io/conan-center-index/pull/31547);
-  the sync drops the patch once upstream has the same change. Upstream's `patches: "6.12.0"`
-  entry (`6.12.0-entrypoint-sync-headers.patch`, an iOS fix) stays under 6.12.0 on purpose: it
-  does not apply to the 6.12.1 sources, so 6.12.1 builds without it.
 - `qt-xcode27-6.8-sequence-sort-copy.patch` - `recipes/qt/6.x.x/`: adds
   `patches/6.8.x-sequence-sort-copy.diff` and its `conandata.yml` entry for 6.8.5, so
   qtdeclarative's `sortSequence()` sorts a `QVariantList` copy and writes it back instead of
