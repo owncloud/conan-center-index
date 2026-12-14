@@ -85,11 +85,6 @@ a patch that only keeps a version upstream pruned stays local:
   `patches/0002-relocatable-prefix.patch` (`ECM_PREFIX` from `PACKAGE_PREFIX_DIR`, no
   ECM-chosen default install prefix), its `conandata.yml` entry and the test_package check.
   Upstream: [conan-io/conan-center-index#31478](https://github.com/conan-io/conan-center-index/pull/31478).
-- `qt-keep-6.10.3.patch` - `recipes/qt/`: keeps Qt 6.10.3 (`config.yml`, its `conandata.yml`
-  sources and patches, `patches/6.10.3-fix-macos-26.4.diff`), which upstream pruned when 6.12.0
-  arrived (sync #86). The desktop client pins it; drop the patch once the client moves to a newer
-  Qt. It also needs `qtmodules6.10.3.conf`, which upstream still has; if a sync deletes it,
-  add it to this patch.
 - `qt-xcode27-6.8-sequence-sort-copy.patch` - `recipes/qt/6.x.x/`: adds
   `patches/6.8.x-sequence-sort-copy.diff` and its `conandata.yml` entry for 6.8.5, so
   qtdeclarative's `sortSequence()` sorts a `QVariantList` copy and writes it back instead of
