@@ -1,0 +1,125 @@
+Upstream: https://github.com/qt/qtbase/commit/fd22838f0efb997da3462c225538508e603e201f
+Upstream: https://github.com/qt/qtbase/commit/65020b43cdd2c923c42ac4bc894c967ac90a0477
+
+Backport of two qtbase commits (Pick-to: 6.12 6.11 6.8), in Qt 6.12.1:
+
+macOS: Make the isMouseEvent helper available to the whole plugin
+
+It was a file static in qnswindow.mm, but we need the same check in
+other places as well. We now express it in terms of the existing
+cocoaEvent2QtMouseEvent, which as a side effect also covers the
+NSEventTypeOtherMouse* events that the file static left out, so frame
+strut handling and popup redirection now treat the middle mouse button
+like the left and right ones.
+
+Change-Id: I244d962fcc52b0bbb43ec66a2860ee55a752d2ce
+
+macOS: Don't assume the current event is a mouse event in the tray icon
+
+The status item button's action callback has no event parameter, so we
+consult NSApp.currentEvent to determine the activation reason. As of
+macOS 27 NSControls are driven by gesture recognizers, which defers the
+action callback past the event that triggered it, so the current event
+is not necessarily a mouse event anymore, and asking a non-mouse event
+for its clickCount raises an exception.
+
+We now report the activation as Unknown in that situation. Determining
+the real activation reason without an event is a larger task, as
+nothing but an event carries the click count.
+
+Change-Id: I48b082fcd0778c22eec71c4c96c22b812ec9fc6d
+---
+
+diff --git a/src/plugins/platforms/cocoa/qcocoahelpers.h b/src/plugins/platforms/cocoa/qcocoahelpers.h
+index 2d634b1..9695050 100644
+--- a/src/plugins/platforms/cocoa/qcocoahelpers.h
++++ b/src/plugins/platforms/cocoa/qcocoahelpers.h
+@@ -69,6 +69,7 @@ Qt::MouseButton cocoaButton2QtButton(NSInteger buttonNum);
+ Qt::MouseButton cocoaButton2QtButton(NSEvent *event);
+ 
+ QEvent::Type cocoaEvent2QtMouseEvent(NSEvent *event);
++bool qt_mac_isMouseEvent(NSEvent *event);
+ 
+ Qt::MouseButtons cocoaMouseButtons2QtMouseButtons(NSInteger pressedMouseButtons);
+ Qt::MouseButtons currentlyPressedMouseButtons();
+diff --git a/src/plugins/platforms/cocoa/qcocoahelpers.mm b/src/plugins/platforms/cocoa/qcocoahelpers.mm
+index 38ff31d..bed1670 100644
+--- a/src/plugins/platforms/cocoa/qcocoahelpers.mm
++++ b/src/plugins/platforms/cocoa/qcocoahelpers.mm
+@@ -311,6 +311,11 @@ QEvent::Type cocoaEvent2QtMouseEvent(NSEvent *event)
+     return QEvent::None;
+ }
+ 
++bool qt_mac_isMouseEvent(NSEvent *event)
++{
++    return cocoaEvent2QtMouseEvent(event) != QEvent::None;
++}
++
+ /*!
+   \fn Qt::MouseButtons cocoaMouseButtons2QtMouseButtons(NSInteger pressedMouseButtons)
+ 
+diff --git a/src/plugins/platforms/cocoa/qcocoasystemtrayicon.mm b/src/plugins/platforms/cocoa/qcocoasystemtrayicon.mm
+index 05e3c67..9108ec5 100644
+--- a/src/plugins/platforms/cocoa/qcocoasystemtrayicon.mm
++++ b/src/plugins/platforms/cocoa/qcocoasystemtrayicon.mm
+@@ -220,6 +220,15 @@ void QCocoaSystemTrayIcon::showMessage(const QString &title, const QString &mess
+ 
+ void QCocoaSystemTrayIcon::emitActivated()
+ {
++    // NSControls are driven by gesture recognizers in macOS 27,
++    // which means NSApp.currentEvent may not be a mouse event
++    // at the point when we receive the status bar button's
++    // action callback. This is a quick fix to avoid crashing.
++    if (!qt_mac_isMouseEvent(NSApp.currentEvent)) {
++        emit activated(QPlatformSystemTrayIcon::Unknown);
++        return;
++    }
++
+     auto *mouseEvent = NSApp.currentEvent;
+ 
+     auto activationReason = QPlatformSystemTrayIcon::Unknown;
+diff --git a/src/plugins/platforms/cocoa/qnswindow.mm b/src/plugins/platforms/cocoa/qnswindow.mm
+index 18c5d10..58ac8df 100644
+--- a/src/plugins/platforms/cocoa/qnswindow.mm
++++ b/src/plugins/platforms/cocoa/qnswindow.mm
+@@ -17,22 +17,6 @@
+ 
+ Q_LOGGING_CATEGORY(lcQpaEvents, "qt.qpa.events");
+ 
+-static bool isMouseEvent(NSEvent *ev)
+-{
+-    switch ([ev type]) {
+-    case NSEventTypeLeftMouseDown:
+-    case NSEventTypeLeftMouseUp:
+-    case NSEventTypeRightMouseDown:
+-    case NSEventTypeRightMouseUp:
+-    case NSEventTypeMouseMoved:
+-    case NSEventTypeLeftMouseDragged:
+-    case NSEventTypeRightMouseDragged:
+-        return true;
+-    default:
+-        return false;
+-    }
+-}
+-
+ @implementation NSWindow (FullScreenProperty)
+ 
+ + (void)load
+@@ -339,7 +323,7 @@ NSWindow<QNSWindowProtocol> *qnswindow_cast(NSWindow *window)
+     }
+ 
+     const bool mouseEventInFrameStrut = [theEvent, self]{
+-        if (isMouseEvent(theEvent)) {
++        if (qt_mac_isMouseEvent(theEvent)) {
+             const NSPoint loc = theEvent.locationInWindow;
+             const NSRect windowFrame = [self convertRectFromScreen:self.frame];
+             const NSRect contentFrame = self.contentView.frame;
+@@ -363,7 +347,7 @@ NSWindow<QNSWindowProtocol> *qnswindow_cast(NSWindow *window)
+     // not Qt). However, an active popup is expected to grab any mouse event within the
+     // application, so we need to handle those explicitly and trust Qt's isWindowBlocked
+     // implementation to eat events that shouldn't be delivered anyway.
+-    if (isMouseEvent(theEvent) && QGuiApplicationPrivate::instance()->activePopupWindow()
++    if (qt_mac_isMouseEvent(theEvent) && QGuiApplicationPrivate::instance()->activePopupWindow()
+         && QGuiApplicationPrivate::instance()->isWindowBlocked(m_platformWindow->window(), nullptr)) {
+         qCDebug(lcQpaWindow) << "Mouse event over modally blocked window" << m_platformWindow->window()
+                              << "while popup is open - redirecting";
