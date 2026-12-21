@@ -94,6 +94,15 @@ a patch that only keeps a version upstream pruned stays local:
   these iterators. The desktop client's 7.2 and 6 branches build Qt 6.8.5 on macOS with Xcode
   27. Named to sort after the other qt patches, whose results its context includes. Upstream it
   to `conan-io/conan-center-index`.
+- `qt-macos27-6.8-tray-icon-non-mouse-event.patch` - `recipes/qt/6.x.x/`: adds
+  `patches/6.8.x-fix-macos-27-tray-icon.diff` and its `conandata.yml` entry for 6.8.5, the
+  qtbase commits fd22838f0e and 65020b43cd (in Qt 6.12.1, not in a public 6.8 release).
+  `QCocoaSystemTrayIcon::emitActivated()` asks `NSApp.currentEvent` for its `clickCount`,
+  which throws an uncaught `NSException` on macOS 27 when a status item click arrives
+  through a gesture recognizer and the current event is not a mouse event. The entry goes
+  first in the 6.8.5 list, so its context is upstream's and does not depend on
+  `qt-xcode27-6.8-sequence-sort-copy.patch`, which sorts after it. Drop it once upstream's
+  recipe carries the fix or 6.8.5 is no longer built.
 - `opengl-apt-libopengl.patch` - `recipes/opengl/all/conanfile.py`: on apt, checks
   `libopengl-dev` alongside `libgl-dev`, so the GLVND `libOpenGL.so` that Qt links is there, as
   `libglvnd-devel` already gives on dnf.
